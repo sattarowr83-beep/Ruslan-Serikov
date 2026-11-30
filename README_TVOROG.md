@@ -1,0 +1,18 @@
+# TVOROG — рекламный Reels для B2B (кофейни, рестораны, корпоративные заказы)
+
+Готовое видео: **`out/TVOROG_Reels_B2B.mp4`** (1080×1920, 9:16, 30 fps, 50 с, H.264 + AAC, −14.7 LUFS).
+
+## Что внутри
+- Озвучка: ElevenLabs, голос «Dmitry Suvorov — Warm Premium Male», модель eleven_v4, текст дословно (`public/audio/vo.mp3`, пословные тайминги — `src/vo_words.json`).
+- Музыка (без вокала) и звон чашки синтезируются скриптом, музыка приглушается под голос: `npm run tvorog:audio` → `public/audio/mix.wav`.
+- Монтаж: `src/tvorog/TvorogReels.tsx` (сцены и тайминги под фразы), чашка-реквизит — `src/tvorog/Cup.tsx`.
+- Фото: оригиналы в `public/tvorog/*.png`; `*_m.png` — те же фото с молочным фоном вместо белого (`scripts/prep_photos.py`).
+- Логотип для финала (`logo_green.png`) вырезан из оригинального неонового логотипа (`scripts/extract_logo.py`).
+
+## Рендер
+```bash
+npm install
+npm run tvorog:audio   # если меняли тайминги/музыку
+npm run tvorog:draft   # черновик 540×960
+npm run tvorog:final   # финал → out/TVOROG_Reels_B2B.mp4
+```

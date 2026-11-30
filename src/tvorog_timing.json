@@ -1,0 +1,8 @@
+{
+  "totalSec": 50,
+  "voOffsetSec": 0.5,
+  "drumsOffSec": 43.5,
+  "musicFadeSec": 2.3,
+  "clinks": [[0.22, 0.9], [24.55, 0.55]],
+  "whooshes": [[7.12, 0.22], [28.15, 0.2], [40.2, 0.18]]
+}
