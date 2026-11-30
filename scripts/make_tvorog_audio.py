@@ -7,7 +7,26 @@ SR = 48000
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 P = lambda *a: os.path.join(ROOT, *a)
 cfg = json.load(open(P('src', 'tvorog_timing.json')))
-TOTAL = cfg['totalSec']; VO_OFF = cfg['voOffsetSec']
+VO_OFF = cfg['voOffsetSec']
+
+# Время эталонной озвучки → время текущей (как tw() в src/tvorog/timewarp.ts)
+def _words(name):
+    ws = json.load(open(P('src', name)))['words']
+    return [w for w in ws if w['type'] == 'word' and not (w['text'].startswith('[') and w['text'].endswith(']'))
+            and any(ch.isalnum() for ch in w['text'])]
+_A, _B = _words('vo_words_design.json'), _words('vo_words.json')
+assert len(_A) == len(_B), f'озвучка не совпадает с эталоном: {len(_A)} != {len(_B)}'
+_pts = sorted([(a['start'] + VO_OFF, b['start'] + VO_OFF) for a, b in zip(_A, _B)] +
+              [(a['end'] + VO_OFF, b['end'] + VO_OFF) for a, b in zip(_A, _B)])
+def tw(t):
+    if t <= _pts[0][0]: return t + _pts[0][1] - _pts[0][0]
+    for (a0, b0), (a1, b1) in zip(_pts, _pts[1:]):
+        if t <= a1: return b1 if a1 - a0 < 1e-6 else b0 + (t - a0) * (b1 - b0) / (a1 - a0)
+    return t + _pts[-1][1] - _pts[-1][0]
+TOTAL = max(45, round(tw(cfg['totalSec']) * 10) / 10)
+cfg['drumsOffSec'] = tw(cfg['drumsOffSec'])
+cfg['clinks'] = [[tw(t), g] for t, g in cfg['clinks']]
+cfg['whooshes'] = [[tw(t), g] for t, g in cfg['whooshes']]
 N = int(SR * TOTAL)
 rng = np.random.default_rng(11)
 
@@ -134,7 +153,10 @@ fx_st = reverb(fx, 1.2, 0.18, seed=5)
 
 # ---------------- озвучка + дакинг ----------------
 vo = load_mp3(P('public', 'audio', 'vo.mp3'))
-vo = vo / np.max(np.abs(vo)) * 0.89
+# громкость голоса — по средней громкости речи (а не по пикам), чтобы любой диктор звучал одинаково
+_w = int(0.05 * SR); _fr = vo[:len(vo) // _w * _w].reshape(-1, _w)
+_rms = np.sqrt((_fr ** 2).mean(1)); _speech = _rms[_rms > _rms.max() * 0.1]
+vo = vo * (10 ** (cfg.get('voRmsDb', -17) / 20) / np.sqrt((_speech ** 2).mean()))
 vo_full = np.zeros(N); add(vo_full, VO_OFF, vo)
 win = int(0.02 * SR)
 env = np.sqrt(np.convolve(vo_full ** 2, np.ones(win) / win, 'same'))
@@ -148,7 +170,10 @@ duck = 1 - 0.55 * sm             # ≈ −7 дБ под голосом
 
 music_level = 0.5 / (np.max(np.abs(music)) + 1e-9)
 mix = music * music_level * duck[:, None] + np.stack([vo_full, vo_full], 1) + fx_st * 0.55
-mix = mix / max(1.0, np.max(np.abs(mix)) / 0.97)
+# мягкий лимитер: всё выше −3 дБFS плавно прижимается, потолок ≈ −1 дБFS
+th = 0.708; ceil = 0.89
+over = np.abs(mix) > th
+mix[over] = np.sign(mix[over]) * (th + (ceil - th) * np.tanh((np.abs(mix[over]) - th) / (ceil - th)))
 os.makedirs(P('public', 'audio'), exist_ok=True)
 save(P('public', 'audio', 'music.wav'), music * music_level)
 save(P('public', 'audio', 'mix.wav'), mix)

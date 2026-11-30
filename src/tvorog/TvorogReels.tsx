@@ -10,12 +10,12 @@ import {
   useCurrentFrame,
 } from 'remotion';
 import {SANS, SERIF} from './fonts';
-import cfg from '../tvorog_timing.json';
+import {tw, TOTAL_SEC} from './timewarp';
 
 export const FPS = 30;
 export const W = 1080;
 export const H = 1920;
-export const DURATION = Math.round(cfg.totalSec * FPS);
+export const DURATION = Math.round(TOTAL_SEC * FPS);
 
 /* ---------- палитра (из фото и логотипа) ---------- */
 const C = {
@@ -36,15 +36,15 @@ const prog = (f: number, a: number, b: number, e = EASE_OUT) => interpolate(f, [
 
 /* ---------- монтажные точки (секунды видео; озвучка начинается с 0.5 с) ---------- */
 const S = {
-  hookEnd: 7.3,
-  logoEnd: 10.65,
-  prodEnd: 21.05,
-  coffeeB: 24.45,
-  coffeeEnd: 27.25,
-  matchCut: 28.3,
-  corpEnd: 34.3,
-  bizEnd: 40.35,
-  end: cfg.totalSec,
+  hookEnd: tw(7.3),
+  logoEnd: tw(10.65),
+  prodEnd: tw(21.05),
+  coffeeB: tw(24.45),
+  coffeeEnd: tw(27.25),
+  matchCut: tw(28.3),
+  corpEnd: tw(34.3),
+  bizEnd: tw(40.35),
+  end: TOTAL_SEC,
 };
 
 /* ---------- фото и камера ---------- */
@@ -251,10 +251,10 @@ const Hook: React.FC = () => (
     </Plate>
     <SideLight />
     <TextBlock top={270}>
-      <Reveal at={1.75}>
+      <Reveal at={tw(1.75)}>
         <div style={kicker}>tvorog · для бизнеса</div>
       </Reveal>
-      <Reveal at={1.85} delay={3}>
+      <Reveal at={tw(1.85)} delay={3}>
         <div style={{...headline, fontSize: 104}}>
           Десерты для кофеен
           <br />и ресторанов
@@ -292,14 +292,14 @@ const LogoIntro: React.FC = () => {
         />
       </AbsoluteFill>
       <TextBlock top={520}>
-        <Reveal at={0.15}>
+        <Reveal at={tw(7.45) - S.hookEnd}>
           <div style={{fontFamily: SERIF, fontStyle: 'italic', fontWeight: 600, fontSize: 76, color: '#D7E8C3', textAlign: 'center'}}>
             Кондитерский дом
           </div>
         </Reveal>
       </TextBlock>
       <TextBlock top={1290}>
-        <Reveal at={8.75 - S.hookEnd}>
+        <Reveal at={tw(8.75) - S.hookEnd}>
           <div style={{...kicker, color: '#CFE3B8', textShadow: 'none', fontSize: 36, letterSpacing: 7, lineHeight: 1.5}}>
             приглашает
             <br />к сотрудничеству
@@ -314,13 +314,13 @@ const LogoIntro: React.FC = () => {
 const Assortment: React.FC = () => {
   const t0 = S.logoEnd;
   const shots: {from: number; to: number; photo: Photo; keys: Cam[]}[] = [
-    {from: t0, to: 12.95, photo: P.pistachio, keys: [{t: 0, cx: 560, cy: 760, z: 0.98, fy: 1160}, {t: 2.4, cx: 430, cy: 960, z: 1.38, fy: 1180}]},
-    {from: 12.95, to: 14.95, photo: P.slice, keys: [{t: 0, cx: 380, cy: 930, z: 1.6, fy: 1180}, {t: 2.1, cx: 520, cy: 800, z: 1.03, fy: 1170}]},
-    {from: 14.95, to: 16.95, photo: P.three, keys: [{t: 0, cx: 560, cy: 760, z: 1.0, fy: 1170}, {t: 2.1, cx: 410, cy: 960, z: 1.42, fy: 1190}]},
-    {from: 16.95, to: 18.15, photo: P.tiramisu, keys: [{t: 0, cx: 560, cy: 790, z: 1.05, fy: 1150}, {t: 1.3, cx: 560, cy: 800, z: 1.2, fy: 1150}]},
+    {from: t0, to: tw(12.95), photo: P.pistachio, keys: [{t: 0, cx: 560, cy: 760, z: 0.98, fy: 1160}, {t: 2.4, cx: 430, cy: 960, z: 1.38, fy: 1180}]},
+    {from: tw(12.95), to: tw(14.95), photo: P.slice, keys: [{t: 0, cx: 380, cy: 930, z: 1.6, fy: 1180}, {t: 2.1, cx: 520, cy: 800, z: 1.03, fy: 1170}]},
+    {from: tw(14.95), to: tw(16.95), photo: P.three, keys: [{t: 0, cx: 560, cy: 760, z: 1.0, fy: 1170}, {t: 2.1, cx: 410, cy: 960, z: 1.42, fy: 1190}]},
+    {from: tw(16.95), to: tw(18.15), photo: P.tiramisu, keys: [{t: 0, cx: 560, cy: 790, z: 1.05, fy: 1150}, {t: 1.3, cx: 560, cy: 800, z: 1.2, fy: 1150}]},
     // задержка на разрезе и декоре
-    {from: 18.15, to: 19.6, photo: P.pistachio, keys: [{t: 0, cx: 300, cy: 1050, z: 1.95, fy: 1080}, {t: 1.5, cx: 470, cy: 980, z: 2.05, fy: 1080}]},
-    {from: 19.6, to: S.prodEnd, photo: P.three, keys: [{t: 0, cx: 470, cy: 860, z: 1.85, fy: 1060}, {t: 1.5, cx: 400, cy: 980, z: 1.98, fy: 1060}]},
+    {from: tw(18.15), to: tw(19.6), photo: P.pistachio, keys: [{t: 0, cx: 300, cy: 1050, z: 1.95, fy: 1080}, {t: 1.5, cx: 470, cy: 980, z: 2.05, fy: 1080}]},
+    {from: tw(19.6), to: S.prodEnd, photo: P.three, keys: [{t: 0, cx: 470, cy: 860, z: 1.85, fy: 1060}, {t: 1.5, cx: 400, cy: 980, z: 1.98, fy: 1060}]},
   ];
   return (
     <AbsoluteFill style={{background: C.milk}}>
@@ -341,7 +341,7 @@ const Assortment: React.FC = () => {
 
 const AssortmentText: React.FC = () => {
   // локальное время сцены = время видео − S.logoEnd
-  const L = (t: number) => t - S.logoEnd;
+  const L = (t: number) => tw(t) - S.logoEnd;
   const words: [string, number][] = [
     ['Торты', 11.5],
     ['Пирожные', 12.02],
@@ -447,7 +447,7 @@ const Corporate: React.FC = () => {
         </AbsoluteFill>
       </Shot>
       <TextBlock top={300}>
-        <Reveal at={28.4 - t0}>
+        <Reveal at={tw(28.4) - t0}>
           <div style={pill}>
             <div style={{...kicker, textShadow: 'none', fontSize: 26}}>торты на заказ</div>
             <div style={{...headline, textShadow: 'none', fontSize: 84}}>Корпоративные заказы</div>
@@ -455,7 +455,7 @@ const Corporate: React.FC = () => {
         </Reveal>
       </TextBlock>
       <TextBlock top={1240}>
-        <Reveal at={31.3 - t0}>
+        <Reveal at={tw(31.3) - t0}>
           <div
             style={{
               fontFamily: SANS,
@@ -511,10 +511,10 @@ const Business: React.FC = () => {
       </AbsoluteFill>
       <SideLight />
       <TextBlock top={285}>
-        <Reveal at={0.1} out={37.8 - t0}>
+        <Reveal at={0.1} out={tw(37.8) - t0}>
           <div style={kicker}>для кофеен и ресторанов</div>
         </Reveal>
-        <Reveal at={0.15} out={37.8 - t0} delay={3}>
+        <Reveal at={0.15} out={tw(37.8) - t0} delay={3}>
           <div style={{...headline, fontSize: 86}}>
             Долгосрочное
             <br />
@@ -523,10 +523,10 @@ const Business: React.FC = () => {
         </Reveal>
       </TextBlock>
       <TextBlock top={285}>
-        <Reveal at={37.85 - t0}>
+        <Reveal at={tw(37.85) - t0}>
           <div style={kicker}>условия обсуждаем</div>
         </Reveal>
-        <Reveal at={37.9 - t0} delay={3}>
+        <Reveal at={tw(37.9) - t0} delay={3}>
           <div style={{...headline, fontSize: 84}}>
             Индивидуальные условия
             <br />
@@ -543,7 +543,7 @@ const Finale: React.FC = () => {
   const f = useCurrentFrame();
   const t0 = S.bizEnd;
   const logoT = prog(f, 0, 22);
-  const ctaAt = sec(44.45 - t0);
+  const ctaAt = sec(tw(44.45) - t0);
   const ctaT = prog(f, ctaAt, ctaAt + 16, Easing.out(Easing.back(1.4)));
   const shine = interpolate(f, [ctaAt + 20, ctaAt + 50], [-0.3, 1.3], CL);
   const LOGO_W = 720;

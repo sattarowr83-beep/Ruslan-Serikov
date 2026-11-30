@@ -9,7 +9,7 @@
     "final": "remotion render MuslimFoodReels out/render_raw.mp4 --concurrency=1 --codec=h264 --crf=16 && npx remotion ffmpeg -y -i out/render_raw.mp4 -t 15 -vf scale=in_range=pc:out_range=tv,format=yuv420p -c:v libx264 -preset slow -crf 17 -profile:v high -level 4.1 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/Muslim_Food_Reels.mp4",
     "tvorog:audio": "python scripts/make_tvorog_audio.py",
     "tvorog:draft": "remotion render TvorogReels out/tvorog_draft.mp4 --scale=0.5 --codec=h264",
-    "tvorog:final": "remotion render TvorogReels out/tvorog_raw.mp4 --codec=h264 --crf=16 && npx remotion ffmpeg -y -i out/tvorog_raw.mp4 -t 50 -vf scale=in_range=pc:out_range=tv,format=yuv420p -c:v libx264 -preset slow -crf 17 -profile:v high -level 4.1 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/TVOROG_Reels_B2B.mp4"
+    "tvorog:final": "remotion render TvorogReels out/tvorog_raw.mp4 --codec=h264 --crf=16 && npx remotion ffmpeg -y -i out/tvorog_raw.mp4 -vf scale=in_range=pc:out_range=tv,format=yuv420p -c:v libx264 -preset slow -crf 17 -profile:v high -level 4.1 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -ar 48000 -movflags +faststart out/TVOROG_Reels_B2B.mp4"
   },
   "repository": {
     "type": "git",

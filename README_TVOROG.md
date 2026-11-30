@@ -1,9 +1,11 @@
 # TVOROG — рекламный Reels для B2B (кофейни, рестораны, корпоративные заказы)
 
-Готовое видео: **`out/TVOROG_Reels_B2B.mp4`** (1080×1920, 9:16, 30 fps, 50 с, H.264 + AAC, −14.7 LUFS).
+Готовое видео: **`out/TVOROG_Reels_B2B.mp4`** (1080×1920, 9:16, 30 fps, 47,4 с, H.264 + AAC, −15 LUFS).
 
 ## Что внутри
-- Озвучка: ElevenLabs, голос «Dmitry Suvorov — Warm Premium Male», модель eleven_v4, текст дословно (`public/audio/vo.mp3`, пословные тайминги — `src/vo_words.json`).
+- Озвучка: ElevenLabs, голос «Fil — Warm Versatile Russian Male Voice», модель eleven_v4, текст дословно (`public/audio/vo.mp3`, пословные тайминги — `src/vo_words.json`).
+- Смена голоса: положите новый `vo.mp3` и его `vo_words.json` (распознавание ElevenLabs Scribe с пословными таймингами) — склейки и титры сами
+  переедут на те же слова (`src/tvorog/timewarp.ts`; эталонная разметка монтажа — `src/vo_words_design.json`), затем `npm run tvorog:audio` и `npm run tvorog:final`.
 - Музыка (без вокала) и звон чашки синтезируются скриптом, музыка приглушается под голос: `npm run tvorog:audio` → `public/audio/mix.wav`.
 - Монтаж: `src/tvorog/TvorogReels.tsx` (сцены и тайминги под фразы).
 - Чашки кофе — фотореалистичные (сгенерированы в Canva по кадру ролика), вырезаны и подогнаны под молочный фон: `scripts/cup_patch.py` → `public/tvorog/cup_latte.png`, `cup_espresso.png`. Кладутся отдельным слоем поверх фото.
