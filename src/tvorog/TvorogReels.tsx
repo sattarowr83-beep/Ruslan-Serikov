@@ -235,32 +235,105 @@ const RealCup: React.FC<{kind: keyof typeof CUPS}> = ({kind}) => {
   );
 };
 
-/** 0–7.3 c: крупно десерт с клубникой → целиком рядом с чашкой кофе */
-const Hook: React.FC = () => (
-  <AbsoluteFill style={{background: C.milk}}>
-    <Plate
-      photo={P.flower}
-      keys={[
-        {t: 0, cx: 338, cy: 852, z: 2.25, fy: 960},
-        {t: 1.0, cx: 344, cy: 858, z: 2.12, fy: 960},
-        {t: 2.1, cx: 600, cy: 1010, z: 1.0, fy: 1235},
-        {t: 7.4, cx: 610, cy: 1020, z: 1.07, fy: 1235},
-      ]}
+/* ---------- начало: кофейня и ресторан «выезжают» на словах, потом десерты ---------- */
+// Фото с Wikimedia Commons (CC0, зеркала Unsplash), без вывесок и логотипов: public/tvorog/web/
+const H_CAFE = tw(1.4); // «кофейни»
+const H_REST = tw(2.04); // «ресторана»
+const H_DESSERT = tw(4.75); // «…кондитерской продукции»
+
+const SlidePhoto: React.FC<{src: string; at: number; dir: 1 | -1 | 0; until: number; zoom: [number, number]; origin?: string}> = ({
+  src,
+  at,
+  dir,
+  until,
+  zoom,
+  origin = '50% 50%',
+}) => {
+  const f = useCurrentFrame();
+  const a = sec(at);
+  if (f < a - 1 || f > sec(until) + 6) return null;
+  const p = dir === 0 ? 1 : prog(f, a, a + 14, Easing.bezier(0.16, 0.84, 0.24, 1));
+  const z = interpolate(f, [a, sec(until)], zoom, CL);
+  return (
+    <AbsoluteFill
+      style={{
+        transform: `translateX(${(1 - p) * W * 1.05 * dir}px) rotate(${(1 - p) * 5 * dir}deg)`,
+        transformOrigin: dir > 0 ? '0% 100%' : '100% 100%',
+        boxShadow: p < 1 ? '-30px 0 60px rgba(20,12,6,0.45)' : 'none',
+        overflow: 'hidden',
+      }}
     >
-      <RealCup kind="latte" />
-    </Plate>
-    <SideLight />
-    <TextBlock top={270}>
-      <Reveal at={tw(1.75)}>
-        <div style={kicker}>tvorog · для бизнеса</div>
-      </Reveal>
-      <Reveal at={tw(1.85)} delay={3}>
-        <div style={{...headline, fontSize: 104}}>
-          Десерты для кофеен
-          <br />и ресторанов
-        </div>
-      </Reveal>
-    </TextBlock>
+      <Img src={staticFile(src)} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, transformOrigin: origin}} />
+      {/* лёгкое тёплое тонирование под общую гамму */}
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(40,25,12,0.35) 0%, rgba(40,25,12,0) 30%, rgba(40,25,12,0) 70%, rgba(40,25,12,0.25) 100%)'}} />
+    </AbsoluteFill>
+  );
+};
+
+const PlaceChip: React.FC<{text: string; at: number; out: number}> = ({text, at, out}) => {
+  const f = useCurrentFrame();
+  const t = prog(f, sec(at) + 6, sec(at) + 18);
+  const o = 1 - prog(f, sec(out) - 6, sec(out));
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: t * o}}>
+      <div
+        style={{
+          fontFamily: SERIF,
+          fontWeight: 700,
+          fontStyle: 'italic',
+          fontSize: 84,
+          lineHeight: 1,
+          color: '#FBF6EC',
+          background: 'rgba(28,20,13,0.55)',
+          backdropFilter: 'blur(6px)',
+          borderRadius: 999,
+          padding: '14px 46px 22px',
+          transform: `translateY(${(1 - t) * 24}px)`,
+        }}
+      >
+        {text}
+      </div>
+    </div>
+  );
+};
+
+/** 0–7.3 c: бариста → кофейня → ресторан → десерт с клубникой целиком рядом с чашкой кофе */
+const Hook: React.FC = () => (
+  <AbsoluteFill style={{background: C.night}}>
+    <SlidePhoto src="tvorog/web/barista.jpg" at={0} dir={0} until={H_CAFE + 0.6} zoom={[1.12, 1.04]} origin="60% 70%" />
+    <SlidePhoto src="tvorog/web/cafe.jpg" at={H_CAFE} dir={1} until={H_REST + 0.6} zoom={[1.0, 1.08]} origin="45% 60%" />
+    <SlidePhoto src="tvorog/web/restaurant.jpg" at={H_REST} dir={-1} until={H_DESSERT + 0.2} zoom={[1.0, 1.1]} origin="50% 55%" />
+    <PlaceChip text="кофейня" at={H_CAFE} out={H_REST + 0.2} />
+    <PlaceChip text="ресторан" at={H_REST} out={H_DESSERT} />
+    <Sequence from={sec(H_DESSERT)} layout="none">
+      <Fading fade={4}>
+        <AbsoluteFill style={{background: C.milk}}>
+          <Plate
+            photo={P.flower}
+            keys={[
+              {t: 0, cx: 338, cy: 852, z: 2.25, fy: 960},
+              {t: 0.35, cx: 344, cy: 858, z: 2.15, fy: 960},
+              {t: 1.3, cx: 600, cy: 1010, z: 1.0, fy: 1235},
+              {t: 4.5, cx: 610, cy: 1020, z: 1.06, fy: 1235},
+            ]}
+          >
+            <RealCup kind="latte" />
+          </Plate>
+          <SideLight />
+          <TextBlock top={270}>
+            <Reveal at={0.95}>
+              <div style={kicker}>tvorog · для бизнеса</div>
+            </Reveal>
+            <Reveal at={1.05} delay={3}>
+              <div style={{...headline, fontSize: 104}}>
+                Десерты для кофеен
+                <br />и ресторанов
+              </div>
+            </Reveal>
+          </TextBlock>
+        </AbsoluteFill>
+      </Fading>
+    </Sequence>
   </AbsoluteFill>
 );
 
