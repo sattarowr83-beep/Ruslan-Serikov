@@ -10,7 +10,6 @@ import {
   useCurrentFrame,
 } from 'remotion';
 import {SANS, SERIF} from './fonts';
-import {Cup} from './Cup';
 import cfg from '../tvorog_timing.json';
 
 export const FPS = 30;
@@ -99,11 +98,6 @@ const Plate: React.FC<{photo: Photo; keys: Cam[]; children?: React.ReactNode}> =
     </div>
   );
 };
-
-/** Предмет в координатах фото (центр x, y; ширина w). */
-const Prop: React.FC<{x: number; y: number; w: number; h: number; children: React.ReactNode}> = ({x, y, w, h, children}) => (
-  <div style={{position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: h}}>{children}</div>
-);
 
 /* ---------- свет: мягкий боковой слева + тени от окна ---------- */
 const SideLight: React.FC<{mood?: 'warm' | 'late'; drift?: number}> = ({mood = 'warm', drift = 0}) => {
@@ -209,7 +203,37 @@ const TextBlock: React.FC<{top: number; children: React.ReactNode}> = ({top, chi
 
 /* ================= СЦЕНЫ ================= */
 
-const FLOWER_CUP = {x: 905, y: 1232, w: 540};
+/**
+ * Фотореалистичные чашки (сгенерированы по нашему кадру, вырезаны scripts/cup_patch.py).
+ * Координаты — в пикселях фото choco_flower; правый край чашки специально уходит за кадр.
+ */
+const CUPS = {
+  latte: {src: 'tvorog/cup_latte.png', w: 398, h: 511, left: 752, top: 925, scale: 1.0},
+  espresso: {src: 'tvorog/cup_espresso.png', w: 473, h: 506, left: 705, top: 958, scale: 0.95},
+};
+const RealCup: React.FC<{kind: keyof typeof CUPS}> = ({kind}) => {
+  const c = CUPS[kind];
+  const w = c.w * c.scale;
+  const h = c.h * c.scale;
+  return (
+    <>
+      {/* мягкая контактная тень блюдца (свет слева — тень чуть вправо) */}
+      <div
+        style={{
+          position: 'absolute',
+          left: c.left + w * 0.1,
+          top: c.top + h * 0.8,
+          width: w * 0.95,
+          height: h * 0.14,
+          borderRadius: '50%',
+          background: 'rgba(70,45,25,0.20)',
+          filter: 'blur(16px)',
+        }}
+      />
+      <Img src={staticFile(c.src)} style={{position: 'absolute', left: c.left, top: c.top, width: w, height: h}} />
+    </>
+  );
+};
 
 /** 0–7.3 c: крупно десерт с клубникой → целиком рядом с чашкой кофе */
 const Hook: React.FC = () => (
@@ -223,9 +247,7 @@ const Hook: React.FC = () => (
         {t: 7.4, cx: 610, cy: 1020, z: 1.07, fy: 1235},
       ]}
     >
-      <Prop x={FLOWER_CUP.x} y={FLOWER_CUP.y} w={FLOWER_CUP.w} h={(FLOWER_CUP.w * 470) / 600}>
-        <CupLive uid="hook" variant="white" w={FLOWER_CUP.w} />
-      </Prop>
+      <RealCup kind="latte" />
     </Plate>
     <SideLight />
     <TextBlock top={270}>
@@ -241,11 +263,6 @@ const Hook: React.FC = () => (
     </TextBlock>
   </AbsoluteFill>
 );
-
-const CupLive: React.FC<{uid: string; variant: 'white' | 'sage'; w: number}> = ({uid, variant, w}) => {
-  const f = useCurrentFrame();
-  return <Cup uid={uid} variant={variant} w={w} steam={(f / 90) % 1} />;
-};
 
 /** 7.3–10.65 c: оригинальный неоновый логотип */
 const LogoIntro: React.FC = () => {
@@ -377,9 +394,7 @@ const Coffee: React.FC = () => {
       <Shot from={0} to={S.coffeeB - t0} fade={0}>
         <AbsoluteFill style={{background: C.milk}}>
           <Plate photo={P.flower} keys={[{t: 0, cx: 600, cy: 1010, z: 1.1, fy: 1210}, {t: 3.5, cx: 585, cy: 1005, z: 1.16, fy: 1210}]}>
-            <Prop x={FLOWER_CUP.x} y={FLOWER_CUP.y} w={FLOWER_CUP.w} h={(FLOWER_CUP.w * 470) / 600}>
-              <CupLive uid="coffeeA" variant="white" w={FLOWER_CUP.w} />
-            </Prop>
+            <RealCup kind="latte" />
           </Plate>
           <SideLight mood="warm" />
         </AbsoluteFill>
@@ -387,9 +402,7 @@ const Coffee: React.FC = () => {
       <Shot from={S.coffeeB - t0} to={S.coffeeEnd - t0} fade={3}>
         <AbsoluteFill style={{background: C.milkDeep}}>
           <Plate photo={P.flower} keys={[{t: 0, cx: 560, cy: 995, z: 1.04, fy: 1230}, {t: 3, cx: 570, cy: 1000, z: 1.09, fy: 1230}]}>
-            <Prop x={880} y={1222} w={520} h={(520 * 470) / 600}>
-              <CupLive uid="coffeeB" variant="sage" w={520} />
-            </Prop>
+            <RealCup kind="espresso" />
           </Plate>
           <SideLight mood="late" drift={160} />
         </AbsoluteFill>

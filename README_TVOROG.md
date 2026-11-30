@@ -5,7 +5,8 @@
 ## Что внутри
 - Озвучка: ElevenLabs, голос «Dmitry Suvorov — Warm Premium Male», модель eleven_v4, текст дословно (`public/audio/vo.mp3`, пословные тайминги — `src/vo_words.json`).
 - Музыка (без вокала) и звон чашки синтезируются скриптом, музыка приглушается под голос: `npm run tvorog:audio` → `public/audio/mix.wav`.
-- Монтаж: `src/tvorog/TvorogReels.tsx` (сцены и тайминги под фразы), чашка-реквизит — `src/tvorog/Cup.tsx`.
+- Монтаж: `src/tvorog/TvorogReels.tsx` (сцены и тайминги под фразы).
+- Чашки кофе — фотореалистичные (сгенерированы в Canva по кадру ролика), вырезаны и подогнаны под молочный фон: `scripts/cup_patch.py` → `public/tvorog/cup_latte.png`, `cup_espresso.png`. Кладутся отдельным слоем поверх фото.
 - Фото: оригиналы в `public/tvorog/*.png`; `*_m.png` — те же фото с молочным фоном вместо белого (`scripts/prep_photos.py`).
 - Логотип для финала (`logo_green.png`) вырезан из оригинального неонового логотипа (`scripts/extract_logo.py`).
 
