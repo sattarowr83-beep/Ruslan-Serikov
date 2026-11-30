@@ -48,14 +48,30 @@ const S = {
 };
 
 /* ---------- фото и камера ---------- */
-type Photo = {src: string; w: number; h: number};
+/**
+ * Фото и холст: (w, h) — размер исходного фото, по его координатам ездит камера;
+ * canvas — картинка с полями (ox, oy) вокруг фото: десерт уже стоит на мраморном фоне
+ * в стиле референса (scripts/make_marble_plate.py + scripts/composite_marble.py).
+ */
+type Photo = {src: string; w: number; h: number; canvas?: {w: number; h: number; ox: number; oy: number}};
+const MARBLE = {w: 1686, h: 2548, ox: 300, oy: 500};
+const onMarble = (name: string): Photo => ({src: `tvorog/${name}_marble.jpg`, w: 1086, h: 1448, canvas: MARBLE});
 const P: Record<string, Photo> = {
-  flower: {src: 'tvorog/choco_flower_m.png', w: 1086, h: 1448},
-  three: {src: 'tvorog/three_choco_m.png', w: 1086, h: 1448},
-  slice: {src: 'tvorog/choco_slice_m.png', w: 1086, h: 1448},
-  tiramisu: {src: 'tvorog/tiramisu_m.png', w: 1086, h: 1448},
-  pistachio: {src: 'tvorog/pistachio_m.png', w: 1086, h: 1448},
+  flower: onMarble('choco_flower'),
+  flowerLatte: onMarble('choco_flower_latte'),
+  flowerEspresso: onMarble('choco_flower_espresso'),
+  three: onMarble('three_choco'),
+  slice: onMarble('choco_slice'),
+  tiramisu: onMarble('tiramisu'),
+  pistachio: onMarble('pistachio'),
   rise: {src: 'tvorog/rise_cake.png', w: 940, h: 1672},
+};
+/** Те же фото на белом фоне — для общей композиции, где они кладутся на мрамор «умножением». */
+const WHITE: Record<string, string> = {
+  pistachio: 'tvorog/pistachio_w.jpg',
+  slice: 'tvorog/choco_slice_w.jpg',
+  three: 'tvorog/three_choco_w.jpg',
+  flower: 'tvorog/choco_flower_w.jpg',
 };
 
 /** Ключ камеры: точка фото (cx, cy) ставится в кадр в (540, fy) с масштабом z. t — секунды от начала плана. */
@@ -93,7 +109,14 @@ const Plate: React.FC<{photo: Photo; keys: Cam[]; children?: React.ReactNode}> =
         transform: `translate(${W / 2 - c.cx * c.z}px, ${c.fy - c.cy * c.z}px) scale(${c.z})`,
       }}
     >
-      <Img src={staticFile(photo.src)} style={{position: 'absolute', left: 0, top: 0, width: photo.w, height: photo.h}} />
+      {photo.canvas ? (
+        <Img
+          src={staticFile(photo.src)}
+          style={{position: 'absolute', left: -photo.canvas.ox, top: -photo.canvas.oy, width: photo.canvas.w, height: photo.canvas.h}}
+        />
+      ) : (
+        <Img src={staticFile(photo.src)} style={{position: 'absolute', left: 0, top: 0, width: photo.w, height: photo.h}} />
+      )}
       {children}
     </div>
   );
@@ -203,37 +226,6 @@ const TextBlock: React.FC<{top: number; children: React.ReactNode}> = ({top, chi
 
 /* ================= СЦЕНЫ ================= */
 
-/**
- * Фотореалистичные чашки (сгенерированы по нашему кадру, вырезаны scripts/cup_patch.py).
- * Координаты — в пикселях фото choco_flower; правый край чашки специально уходит за кадр.
- */
-const CUPS = {
-  latte: {src: 'tvorog/cup_latte.png', w: 398, h: 511, left: 752, top: 925, scale: 1.0},
-  espresso: {src: 'tvorog/cup_espresso.png', w: 473, h: 506, left: 705, top: 958, scale: 0.95},
-};
-const RealCup: React.FC<{kind: keyof typeof CUPS}> = ({kind}) => {
-  const c = CUPS[kind];
-  const w = c.w * c.scale;
-  const h = c.h * c.scale;
-  return (
-    <>
-      {/* мягкая контактная тень блюдца (свет слева — тень чуть вправо) */}
-      <div
-        style={{
-          position: 'absolute',
-          left: c.left + w * 0.1,
-          top: c.top + h * 0.8,
-          width: w * 0.95,
-          height: h * 0.14,
-          borderRadius: '50%',
-          background: 'rgba(70,45,25,0.20)',
-          filter: 'blur(16px)',
-        }}
-      />
-      <Img src={staticFile(c.src)} style={{position: 'absolute', left: c.left, top: c.top, width: w, height: h}} />
-    </>
-  );
-};
 
 /* ---------- начало: кофейня и ресторан «выезжают» на словах, потом десерты ---------- */
 // Фото с Wikimedia Commons (CC0, зеркала Unsplash), без вывесок и логотипов: public/tvorog/web/
@@ -309,16 +301,14 @@ const Hook: React.FC = () => (
       <Fading fade={4}>
         <AbsoluteFill style={{background: C.milk}}>
           <Plate
-            photo={P.flower}
+            photo={P.flowerLatte}
             keys={[
               {t: 0, cx: 338, cy: 852, z: 2.25, fy: 960},
               {t: 0.35, cx: 344, cy: 858, z: 2.15, fy: 960},
               {t: 1.3, cx: 600, cy: 1010, z: 1.0, fy: 1235},
               {t: 4.5, cx: 610, cy: 1020, z: 1.06, fy: 1235},
             ]}
-          >
-            <RealCup kind="latte" />
-          </Plate>
+          />
           <SideLight />
           <TextBlock top={270}>
             <Reveal at={0.95}>
@@ -466,17 +456,13 @@ const Coffee: React.FC = () => {
     <AbsoluteFill style={{background: C.milk}}>
       <Shot from={0} to={S.coffeeB - t0} fade={0}>
         <AbsoluteFill style={{background: C.milk}}>
-          <Plate photo={P.flower} keys={[{t: 0, cx: 600, cy: 1010, z: 1.1, fy: 1210}, {t: 3.5, cx: 585, cy: 1005, z: 1.16, fy: 1210}]}>
-            <RealCup kind="latte" />
-          </Plate>
+          <Plate photo={P.flowerLatte} keys={[{t: 0, cx: 600, cy: 1010, z: 1.1, fy: 1210}, {t: 3.5, cx: 585, cy: 1005, z: 1.16, fy: 1210}]} />
           <SideLight mood="warm" />
         </AbsoluteFill>
       </Shot>
       <Shot from={S.coffeeB - t0} to={S.coffeeEnd - t0} fade={3}>
         <AbsoluteFill style={{background: C.milkDeep}}>
-          <Plate photo={P.flower} keys={[{t: 0, cx: 560, cy: 995, z: 1.04, fy: 1230}, {t: 3, cx: 570, cy: 1000, z: 1.09, fy: 1230}]}>
-            <RealCup kind="espresso" />
-          </Plate>
+          <Plate photo={P.flowerEspresso} keys={[{t: 0, cx: 560, cy: 995, z: 1.04, fy: 1230}, {t: 3, cx: 570, cy: 1000, z: 1.09, fy: 1230}]} />
           <SideLight mood="late" drift={160} />
         </AbsoluteFill>
       </Shot>
@@ -553,30 +539,32 @@ const Corporate: React.FC = () => {
 const Business: React.FC = () => {
   const f = useCurrentFrame();
   const t0 = S.corpEnd;
-  const cells: {photo: Photo; x: number; y: number}[] = [
-    {photo: P.pistachio, x: 20, y: 545},
-    {photo: P.slice, x: 550, y: 545},
-    {photo: P.three, x: 20, y: 1185},
-    {photo: P.flower, x: 550, y: 1185},
+  const cells: {src: string; x: number; y: number}[] = [
+    {src: WHITE.pistachio, x: 20, y: 545},
+    {src: WHITE.slice, x: 550, y: 545},
+    {src: WHITE.three, x: 20, y: 1185},
+    {src: WHITE.flower, x: 550, y: 1185},
   ];
   const sc = 0.47;
   const zoom = interpolate(f, [0, sec(S.bizEnd - t0)], [1, 1.045], CL);
   return (
     <AbsoluteFill style={{background: C.milk}}>
       <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 62%'}}>
+        <Img src={staticFile('tvorog/plate_marble.jpg')} style={{position: 'absolute', left: -60, top: -90, width: W + 120, height: ((W + 120) * 2335) / 1320}} />
         {cells.map((c, i) => {
           const t = prog(f, i * 5, i * 5 + 20);
           return (
             <Img
               key={i}
-              src={staticFile(c.photo.src)}
+              src={staticFile(c.src)}
               style={{
                 position: 'absolute',
                 left: c.x,
                 top: c.y + (1 - t) * 70,
-                width: c.photo.w * sc,
-                height: c.photo.h * sc,
+                width: 1086 * sc,
+                height: 1448 * sc,
                 opacity: t,
+                mixBlendMode: 'multiply',
               }}
             />
           );
@@ -622,14 +610,7 @@ const Finale: React.FC = () => {
   const LOGO_W = 720;
   return (
     <AbsoluteFill style={{background: C.milk}}>
-      <AbsoluteFill
-        style={{
-          WebkitMaskImage: 'linear-gradient(180deg, transparent 0px, transparent 980px, #000 1200px)',
-          maskImage: 'linear-gradient(180deg, transparent 0px, transparent 980px, #000 1200px)',
-        }}
-      >
-        <Plate photo={P.pistachio} keys={[{t: 0, cx: 430, cy: 985, z: 1.08, fy: 1520}, {t: 9.6, cx: 430, cy: 985, z: 1.16, fy: 1500}]} />
-      </AbsoluteFill>
+      <Plate photo={P.pistachio} keys={[{t: 0, cx: 430, cy: 985, z: 1.0, fy: 1520}, {t: 9.6, cx: 430, cy: 985, z: 1.06, fy: 1500}]} />
       <SideLight />
       {/* логотип */}
       <div

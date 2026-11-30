@@ -10,7 +10,11 @@
 - Монтаж: `src/tvorog/TvorogReels.tsx` (сцены и тайминги под фразы).
 - Чашки кофе — фотореалистичные (сгенерированы в Canva по кадру ролика), вырезаны и подогнаны под молочный фон: `scripts/cup_patch.py` → `public/tvorog/cup_latte.png`, `cup_espresso.png`. Кладутся отдельным слоем поверх фото.
 - Начало: бариста → на слове «кофейни» выезжает фото кофейни, на «ресторана» — ресторана (CC0, без вывесок и логотипов; источники — `public/tvorog/web/SOURCES.md`), десерты появляются на «кондитерской продукции».
-- Фото: оригиналы в `public/tvorog/*.png`; `*_m.png` — те же фото с молочным фоном вместо белого (`scripts/prep_photos.py`).
+- Фон десертов — как на референсе клиента (`refs/reference_tiramisu.png`): стена с мягкими тенями, травертиновый блок, белая коробка tvorog, стол из белого мрамора.
+  `scripts/make_marble_plate.py refs/reference_tiramisu.png` → `public/tvorog/plate_marble.jpg`;
+  `scripts/prep_white.py` (фото с чистым белым фоном → `*_w.jpg`) и `scripts/composite_marble.py` (десерты и чашки на мраморе → `*_marble.jpg`).
+  Изделия кладутся непрозрачно, белый фон и родные тени — «умножением» на мрамор.
+- Фото: оригиналы в `public/tvorog/*.png`.
 - Логотип для финала (`logo_green.png`) вырезан из оригинального неонового логотипа (`scripts/extract_logo.py`).
 
 ## Рендер

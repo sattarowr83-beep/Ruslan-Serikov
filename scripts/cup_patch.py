@@ -14,7 +14,8 @@ out = sys.argv[4]
 gold_x = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 # необязательный многоугольник «x,y;x,y;…» — область, которую убрать целиком (край подложки)
 kill_poly = [tuple(map(float, q.split(','))) for q in sys.argv[6].split(';')] if len(sys.argv) > 6 else None
-CREAM = np.array([246, 239, 228], float)
+import os
+CREAM = np.array([float(v) for v in os.environ.get("CUP_BG", "246,239,228").split(",")])   # цвет, к которому выравнивается фон вокруг чашки
 
 a = np.asarray(Image.open(src).convert('RGB').crop((x0, y0, x1, y1))).astype(float)
 h, w = a.shape[:2]
