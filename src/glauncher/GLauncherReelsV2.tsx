@@ -40,7 +40,7 @@ const CONTENT_W = 780;
 // все ключевые кадры (30 fps); моменты речи — из озвучки v2 (scripts/make_glauncher_audio.py v2 → timing.json)
 const T = timing;
 const F = {
-  hookWords: [-4, 10, 19, 32, 41], // «Всё» «ещё» «ищете» «тендеры» «вручную?» (звучат на 4/13/22/35/44)
+  hookWords: [-4, 12, 21, 33, 45], // «Всё» «ещё» «ищете» «тендеры» «вручную?» (звучат на 7/14/23/35/47)
   hookOut: [74, 88] as const,
   panel: fr(T.voice2), // «Настройте фильтры…»
   filterSet: [fr(T.filters) - 6, fr(T.filters) + 4, fr(T.filters) + 14], // категория, регион, сумма

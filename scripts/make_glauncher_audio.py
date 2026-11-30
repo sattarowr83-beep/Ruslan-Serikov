@@ -19,15 +19,16 @@ CONFIGS = {
         plane=5.0, notify='telegram', duck=(-0.25, 0.9),
     ),
     'v2': dict(
-        # «Телеграм» кончается на 8.12 с (тишина 8.12–8.46); после него 0.55 с под сигнал
-        take='v2_take1.mp3', out='glauncher_v2',
-        segs=[(0.0, 2.30), (2.36, 8.30), (8.44, None)],
-        place=[0.12, 3.00, 9.31],
-        events=dict(hookEnd=(0, 2.12), voice2=(1, 2.36), filters=(1, 2.92), once=(1, 3.40), brand=(1, 4.24),
-                    newTenders=(1, 5.52), criteria=(1, 6.68), telegramStart=(1, 7.68), telegram=(1, 8.12),
-                    voice3=(2, 8.44), seven=(2, 8.56), free=(2, 9.04), noCard=(2, 9.88), link=(2, 11.253),
-                    voiceEnd=(2, 12.64)),
-        plane=7.35, notify='telegram', duck=(-0.05, 0.75),
+        # голос Lev Lavrin (ElevenLabs), дубль 2. «Телеграм» кончается на 8.38 с (тишина 8.38–8.78);
+        # после него 0.55 с под сигнал уведомления
+        take='v2_lev_take2.mp3', out='glauncher_v2',
+        segs=[(0.0, 2.20), (2.36, 8.55), (8.70, None)],
+        place=[0.12, 2.95, 9.32],
+        events=dict(hookEnd=(0, 1.98), voice2=(1, 2.36), filters=(1, 3.02), once=(1, 3.38), brand=(1, 4.34),
+                    newTenders=(1, 5.76), criteria=(1, 6.92), telegramStart=(1, 7.90), telegram=(1, 8.38),
+                    voice3=(2, 8.70), seven=(2, 8.90), free=(2, 9.38), noCard=(2, 10.16), link=(2, 11.46),
+                    voiceEnd=(2, 12.72)),
+        plane=7.6, notify='telegram', duck=(-0.05, 0.75),
     ),
 }
 CFG = CONFIGS[VERSION]
