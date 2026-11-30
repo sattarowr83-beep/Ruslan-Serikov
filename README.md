@@ -23,3 +23,24 @@ npm run final    # финал 1080×1920, concurrency=1 → out/Muslim_Food_Reel
 - `src/MuslimFoodReels.tsx` — сцены, камера, свайпы, звук
 - `src/timing.ts` — тайминги в кадрах и безопасные зоны под интерфейс Reels
 - `src/food/` — SVG-иллюстрации шаурмы и чизбургера
+
+---
+
+# G-Launcher — ролик для Reels «Всё ещё ищете тендеры вручную?»
+
+Готовое видео: **`out/G-Launcher_Reels.mp4`** (1080×1920, 9:16, 30 fps, 15 с, H.264 + AAC 48 кГц, −14 LUFS).
+
+- 0:00–0:03 — хук и быстрая прокрутка карточек закупок.
+- 0:03–0:08 — поиск подходящих закупок, пролёт самолёта, карточка «Новая закупка по вашим фильтрам». Она и звук уведомления стоят на кадре 193, на слове «Телеграм».
+- 0:08–0:15 — финальная композиция из референса: «7 дней бесплатно», «Без привязки карты», glauncher.kz (полностью собрана с 11,2 с).
+
+Озвучка — ElevenLabs (голос Ivan, eleven_v4), исходный дубль и тайминги слов лежат в `audio_src/`. Музыка и эффекты синтезированы скриптом (уведомление — свой звук в духе мессенджера, не оригинальный звук Telegram).
+
+```bash
+npm run gl:audio   # собрать public/glauncher/mix.wav и timing.json из audio_src/
+npm run gl:draft   # черновик 540×960
+npm run gl:final   # финал → out/G-Launcher_Reels.mp4
+```
+Логотип и самолёт вырезаны из референса: `python scripts/extract_assets.py public/glauncher/reference.png public/glauncher`.
+Безопасная зона: в Studio включите проп `showSafe`.
+Код: `src/glauncher/GLauncherReels.tsx`.
