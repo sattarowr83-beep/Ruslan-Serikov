@@ -44,3 +44,18 @@ npm run gl:final   # финал → out/G-Launcher_Reels.mp4
 Логотип и самолёт вырезаны из референса: `python scripts/extract_assets.py public/glauncher/reference.png public/glauncher`.
 Безопасная зона: в Studio включите проп `showSafe`.
 Код: `src/glauncher/GLauncherReels.tsx`.
+
+## Версия 2 — «Настройте фильтры один раз»
+
+Готовое видео: **`out/G-Launcher_Reels_v2.mp4`** (1080×1920, 30 fps, 15 с, −14 LUFS). Код: `src/glauncher/GLauncherReelsV2.tsx`.
+
+- 0:00–0:03 — хук на фоне карточек закупок.
+- 0:03–0:05 — настройка фильтров: категория, регион, сумма → «Сохранить».
+- 0:05–0:07 — приходят новые закупки с меткой «по фильтрам».
+- 0:07–0:09 — пролёт самолёта. Карточка «Новая закупка по вашим фильтрам» и звук уведомления стоят на 8,76 с (кадр 263), сразу после слова «Телеграм». Дальше 0,55 с паузы, музыка приглушена.
+- 0:09,3–0:15 — оффер: логотип, «7 дней бесплатно», «Без привязки карты», glauncher.kz.
+
+Озвучка: `audio_src/v2_take1.mp3` (ElevenLabs, голос Ivan). Тайминги для анимации берутся из `public/glauncher_v2/timing.json`.
+```bash
+npm run gl2:audio && npm run gl2:final
+```

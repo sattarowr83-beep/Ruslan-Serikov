@@ -1,15 +1,43 @@
-"""Звук для ролика G-Launcher: раскладка озвучки, музыка, эффекты, сведение.
-Запуск: python scripts/make_glauncher_audio.py  (нужны numpy и ffmpeg)
-Вход:  audio_src/take1.mp3 (ElevenLabs) + audio_src/take1_words.json (тайминги слов)
-Выход: public/glauncher/mix.wav и public/glauncher/timing.json (тайминги для анимации)."""
-import json, subprocess, os
+"""Звук для роликов G-Launcher: раскладка озвучки, музыка, эффекты, сведение.
+Запуск: python scripts/make_glauncher_audio.py [v1|v2]  (нужны numpy и ffmpeg)
+v1: audio_src/take1.mp3     → public/glauncher/mix.wav,    public/glauncher/timing.json
+v2: audio_src/v2_take1.mp3  → public/glauncher_v2/mix.wav, public/glauncher_v2/timing.json
+Тайминги слов — из расшифровки ElevenLabs Scribe (audio_src/*_words.json) и пауз (silencedetect)."""
+import json, subprocess, os, sys
 import numpy as np
+
+VERSION = sys.argv[1] if len(sys.argv) > 1 else 'v1'
+# segs — куски дубля по паузам (с), place — где кусок начинается в ролике (с),
+# events — (номер куска, время в дубле): из них считаются тайминги для анимации.
+CONFIGS = {
+    'v1': dict(
+        take='take1.mp3', out='glauncher',
+        segs=[(0.0, 2.30), (2.38, 6.60), (6.70, None)],
+        place=[0.12, 3.05, 8.20],
+        events=dict(telegram=(1, 5.76), hookEnd=(0, 2.16), voice2=(1, 2.38), voice3=(2, 6.70),
+                    offerStart=(2, 6.80), voiceEnd=(2, 11.52)),
+        plane=5.0, notify='telegram', duck=(-0.25, 0.9),
+    ),
+    'v2': dict(
+        # «Телеграм» кончается на 8.12 с (тишина 8.12–8.46); после него 0.55 с под сигнал
+        take='v2_take1.mp3', out='glauncher_v2',
+        segs=[(0.0, 2.30), (2.36, 8.30), (8.44, None)],
+        place=[0.12, 3.00, 9.31],
+        events=dict(hookEnd=(0, 2.12), voice2=(1, 2.36), filters=(1, 2.92), once=(1, 3.40), brand=(1, 4.24),
+                    newTenders=(1, 5.52), criteria=(1, 6.68), telegramStart=(1, 7.68), telegram=(1, 8.12),
+                    voice3=(2, 8.44), seven=(2, 8.56), free=(2, 9.04), noCard=(2, 9.88), link=(2, 11.253),
+                    voiceEnd=(2, 12.64)),
+        plane=7.35, notify='telegram', duck=(-0.05, 0.75),
+    ),
+}
+CFG = CONFIGS[VERSION]
 
 SR = 48000
 DUR = 15.0
 N = int(SR * DUR)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'public', 'glauncher')
+OUT = os.path.join(ROOT, 'public', CFG['out'])
+os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(7)
 
 def load(path):
@@ -57,20 +85,16 @@ def reverb(x, t60=1.6, wet=0.25):
 midi = lambda m: 440 * 2 ** ((m - 69) / 12)
 
 # ---------- 1. озвучка: три фразы из одного дубля ----------
-words = {w['text']: w for w in json.load(open(os.path.join(ROOT, 'audio_src', 'take1_words.json')))['words']}
-take = load(os.path.join(ROOT, 'audio_src', 'take1.mp3'))
-# границы фраз по паузам в дубле (silencedetect: 1.97–2.39, 6.23–6.74)
-segs = [(0.0, 2.30), (2.38, 6.60), (6.70, len(take) / SR)]
-place = [0.12, 3.05, 8.20]  # где фраза начинается в ролике, с
+take = load(os.path.join(ROOT, 'audio_src', CFG['take']))
+segs = [(a, b if b is not None else len(take) / SR) for a, b in CFG['segs']]
+place = CFG['place']
 voice = np.zeros(N)
 for (a, b), t in zip(segs, place):
     s = fade(take[int(a * SR):int(b * SR)], 0.004, 0.03)
     i = int(t * SR); voice[i:i + len(s)] += s[:N - i]
 voice *= 0.9 / np.max(np.abs(voice))
-tg = place[1] + words['Телеграм.']['start'] - segs[1][0]        # момент слова «Телеграм»
-voice_end = place[2] + words['профиля.']['end'] - segs[2][0]
-hook_end = place[0] + words['вручную?']['end']
-offer_start = place[2] + words['Попробуйте']['start'] - segs[2][0]
+ev = {k: place[i] + t - segs[i][0] for k, (i, t) in CFG['events'].items()}
+tg = ev[CFG['notify']]
 
 # ---------- 2. музыка: спокойный современный бит, 100 BPM ----------
 bpm = 100; beat = 60 / bpm; bar = 4 * beat
@@ -157,7 +181,7 @@ nt = notify(); wh = whoosh(0.9)
 sfx = np.zeros(N)
 def put(x, at, g):
     i = int(at * SR); sfx[i:i + len(x)] += g * x[:N - i]
-PLANE_START = 5.0  # пролёт самолёта (кадр 150)
+PLANE_START = CFG['plane']  # пролёт самолёта
 put(wh, PLANE_START, 0.16)
 put(nt, tg, 0.42)
 
@@ -168,7 +192,7 @@ def smooth(x, ms=60):
 vact = smooth((np.abs(voice) > 0.02).astype(float), 250) > 0.05
 duck = np.where(vact, 10 ** (-4 / 20), 1.0)
 duck = smooth(duck, 120)
-nd = np.ones(N); a, b = int((tg - 0.25) * SR), int((tg + 0.9) * SR)
+nd = np.ones(N); a, b = int((tg + CFG['duck'][0]) * SR), int((tg + CFG['duck'][1]) * SR)
 nd[a:b] = 10 ** (-7 / 20); nd = smooth(nd, 150)
 music_bus = music * menv * duck * nd * 0.20
 mix = voice + music_bus + sfx
@@ -179,7 +203,6 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af', 'loudnorm=I=-14
                 os.path.join(OUT, 'mix.wav')], check=True)
 os.remove(tmp)
 
-timing = {'fps': 30, 'telegram': tg, 'hookEnd': hook_end, 'voice2': place[1], 'voice3': place[2], 'offerStart': offer_start,
-          'voiceEnd': voice_end, 'planeStart': PLANE_START}
+timing = {'fps': 30, **{k: round(v, 3) for k, v in ev.items()}, 'planeStart': PLANE_START}
 json.dump(timing, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1)
 print(json.dumps(timing, indent=1))
