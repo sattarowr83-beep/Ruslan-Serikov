@@ -51,11 +51,11 @@ const S = {
 /**
  * Фото и холст: (w, h) — размер исходного фото, по его координатам ездит камера;
  * canvas — картинка с полями (ox, oy) вокруг фото: десерт уже стоит на мраморном фоне
- * в стиле референса (scripts/make_marble_plate.py + scripts/composite_marble.py).
+ * во весь кадр, в перспективе съёмки, с контактными тенями (scripts/make_table_scene.py).
  */
 type Photo = {src: string; w: number; h: number; canvas?: {w: number; h: number; ox: number; oy: number}};
 const MARBLE = {w: 1686, h: 2548, ox: 300, oy: 500};
-const onMarble = (name: string): Photo => ({src: `tvorog/${name}_marble.jpg`, w: 1086, h: 1448, canvas: MARBLE});
+const onMarble = (name: string): Photo => ({src: `tvorog/${name}_table.jpg`, w: 1086, h: 1448, canvas: MARBLE});
 const P: Record<string, Photo> = {
   flower: onMarble('choco_flower'),
   flowerLatte: onMarble('choco_flower_latte'),
@@ -571,7 +571,7 @@ const Business: React.FC = () => {
   return (
     <AbsoluteFill style={{background: C.milk}}>
       <AbsoluteFill style={{transform: `scale(${zoom})`, transformOrigin: '50% 62%'}}>
-        <Img src={staticFile('tvorog/plate_marble.jpg')} style={{position: 'absolute', left: -60, top: -90, width: W + 120, height: ((W + 120) * 2335) / 1320}} />
+        <Img src={staticFile('tvorog/table_frame.jpg')} style={{position: 'absolute', left: 0, top: 0, width: W, height: H}} />
         {cells.map((c, i) => {
           const t = prog(f, i * 5, i * 5 + 20);
           return (
