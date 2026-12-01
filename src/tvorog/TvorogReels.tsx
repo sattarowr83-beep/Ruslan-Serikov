@@ -227,103 +227,124 @@ const TextBlock: React.FC<{top: number; children: React.ReactNode}> = ({top, chi
 /* ================= СЦЕНЫ ================= */
 
 
-/* ---------- начало: кофейня и ресторан «выезжают» на словах, потом десерты ---------- */
-// Фото с Wikimedia Commons (CC0, зеркала Unsplash), без вывесок и логотипов: public/tvorog/web/
+/* ---------- начало: экран пополам — сверху слева выезжает зал кофейни, снизу справа — зал ресторана ---------- */
+// Фото залов — Wikimedia Commons (CC0), знаки и надписи заретушированы: public/tvorog/web/SOURCES.md
 const H_CAFE = tw(1.4); // «кофейни»
 const H_REST = tw(2.04); // «ресторана»
 const H_DESSERT = tw(4.75); // «…кондитерской продукции»
+const SLIDE = 0.62; // длительность выезда, с
+const EXIT = 0.4; // уезжают, открывая десерт
+const HALF_H = 955;
+const GAP = 10;
 
-const SlidePhoto: React.FC<{src: string; at: number; dir: 1 | -1 | 0; until: number; zoom: [number, number]; origin?: string}> = ({
+const HalfSlide: React.FC<{src: string; top: number; from: 'left' | 'right'; at: number; until: number; label: string}> = ({
   src,
+  top,
+  from,
   at,
-  dir,
   until,
-  zoom,
-  origin = '50% 50%',
+  label,
 }) => {
   const f = useCurrentFrame();
   const a = sec(at);
-  if (f < a - 1 || f > sec(until) + 6) return null;
-  const p = dir === 0 ? 1 : prog(f, a, a + 14, Easing.bezier(0.16, 0.84, 0.24, 1));
-  const z = interpolate(f, [a, sec(until)], zoom, CL);
+  const e = sec(until);
+  if (f < a - 1 || f > e + sec(EXIT) + 1) return null;
+  const dir = from === 'left' ? -1 : 1;
+  const p = prog(f, a, a + sec(SLIDE), Easing.bezier(0.12, 0.88, 0.2, 1)); // въезд
+  const q = prog(f, e, e + sec(EXIT), Easing.bezier(0.55, 0, 0.85, 0.35)); // выезд в другую сторону
+  const x = (1 - p) * (W + 120) * dir - q * (W + 120) * dir;
+  const speed = Math.abs(prog(f, a, a + sec(SLIDE), Easing.bezier(0.12, 0.88, 0.2, 1)) - prog(f - 1, a, a + sec(SLIDE), Easing.bezier(0.12, 0.88, 0.2, 1))) + q * 0.08;
+  const inner = (1 - p) * 0.28 * W * -dir; // параллакс: фото внутри отстаёт от рамки
+  const z = interpolate(f, [a, a + sec(SLIDE)], [1.16, 1.04], {...CL, easing: EASE_OUT}) + interpolate(f, [a + sec(SLIDE), e], [0, 0.05], CL);
+  const chip = prog(f, a + sec(SLIDE) - 6, a + sec(SLIDE) + 8);
   return (
-    <AbsoluteFill
+    <div
       style={{
-        transform: `translateX(${(1 - p) * W * 1.05 * dir}px) rotate(${(1 - p) * 5 * dir}deg)`,
-        transformOrigin: dir > 0 ? '0% 100%' : '100% 100%',
-        boxShadow: p < 1 ? '-30px 0 60px rgba(20,12,6,0.45)' : 'none',
+        position: 'absolute',
+        left: 0,
+        top,
+        width: W,
+        height: HALF_H,
         overflow: 'hidden',
+        transform: `translateX(${x}px)`,
+        boxShadow: '0 20px 50px rgba(30,18,8,0.35)',
+        filter: `blur(${Math.min(6, speed * 90)}px)`,
       }}
     >
-      <Img src={staticFile(src)} style={{width: W, height: H, objectFit: 'cover', transform: `scale(${z})`, transformOrigin: origin}} />
-      {/* лёгкое тёплое тонирование под общую гамму */}
-      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(40,25,12,0.35) 0%, rgba(40,25,12,0) 30%, rgba(40,25,12,0) 70%, rgba(40,25,12,0.25) 100%)'}} />
-    </AbsoluteFill>
-  );
-};
-
-const PlaceChip: React.FC<{text: string; at: number; out: number}> = ({text, at, out}) => {
-  const f = useCurrentFrame();
-  const t = prog(f, sec(at) + 6, sec(at) + 18);
-  const o = 1 - prog(f, sec(out) - 6, sec(out));
-  return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: 300, display: 'flex', justifyContent: 'center', opacity: t * o}}>
-      <div
-        style={{
-          fontFamily: SERIF,
-          fontWeight: 700,
-          fontStyle: 'italic',
-          fontSize: 84,
-          lineHeight: 1,
-          color: '#FBF6EC',
-          background: 'rgba(28,20,13,0.55)',
-          backdropFilter: 'blur(6px)',
-          borderRadius: 999,
-          padding: '14px 46px 22px',
-          transform: `translateY(${(1 - t) * 24}px)`,
-        }}
-      >
-        {text}
+      <Img
+        src={staticFile(src)}
+        style={{width: W, height: HALF_H, objectFit: 'cover', transform: `translateX(${inner}px) scale(${z})`, transformOrigin: '50% 55%'}}
+      />
+      <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(30,20,10,0.28) 0%, rgba(30,20,10,0) 35%, rgba(30,20,10,0) 75%, rgba(30,20,10,0.22) 100%)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: top === 0 ? 290 : 46, display: 'flex', justifyContent: 'center', opacity: chip}}>
+        <div
+          style={{
+            fontFamily: SERIF,
+            fontWeight: 700,
+            fontStyle: 'italic',
+            fontSize: 80,
+            lineHeight: 1,
+            color: '#FBF6EC',
+            background: 'rgba(28,20,13,0.55)',
+            backdropFilter: 'blur(6px)',
+            borderRadius: 999,
+            padding: '12px 44px 20px',
+            transform: `translateY(${(1 - chip) * 20}px)`,
+          }}
+        >
+          {label}
+        </div>
       </div>
     </div>
   );
 };
 
-/** 0–7.3 c: бариста → кофейня → ресторан → десерт с клубникой целиком рядом с чашкой кофе */
+/** Пока залы не выехали — логотип на молочном фоне и тонкая линия раздела экрана */
+const SplitIntro: React.FC = () => {
+  const f = useCurrentFrame();
+  const line = prog(f, 2, 20);
+  const logo = prog(f, 0, 14) * (1 - prog(f, sec(H_CAFE - 0.3), sec(H_CAFE + 0.1)));
+  return (
+    <AbsoluteFill style={{background: C.milk}}>
+      <div style={{position: 'absolute', left: (W - W * line) / 2, width: W * line, top: HALF_H + GAP / 2 - 1, height: 2, background: C.green, opacity: 0.6}} />
+      <div style={{position: 'absolute', left: (W - 560) / 2, top: 760, width: 560, opacity: logo, transform: `scale(${0.94 + 0.06 * logo})`}}>
+        <Img src={staticFile('tvorog/logo_green.png')} style={{width: 560, display: 'block'}} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** 0–7.3 c: экран пополам (кофейня/ресторан) → десерт с клубникой целиком рядом с чашкой кофе */
 const Hook: React.FC = () => (
-  <AbsoluteFill style={{background: C.night}}>
-    <SlidePhoto src="tvorog/web/barista.jpg" at={0} dir={0} until={H_CAFE + 0.6} zoom={[1.12, 1.04]} origin="60% 70%" />
-    <SlidePhoto src="tvorog/web/cafe.jpg" at={H_CAFE} dir={1} until={H_REST + 0.6} zoom={[1.0, 1.08]} origin="45% 60%" />
-    <SlidePhoto src="tvorog/web/restaurant.jpg" at={H_REST} dir={-1} until={H_DESSERT + 0.2} zoom={[1.0, 1.1]} origin="50% 55%" />
-    <PlaceChip text="кофейня" at={H_CAFE} out={H_REST + 0.2} />
-    <PlaceChip text="ресторан" at={H_REST} out={H_DESSERT} />
-    <Sequence from={sec(H_DESSERT)} layout="none">
-      <Fading fade={4}>
-        <AbsoluteFill style={{background: C.milk}}>
-          <Plate
-            photo={P.flowerLatte}
-            keys={[
-              {t: 0, cx: 338, cy: 852, z: 2.25, fy: 960},
-              {t: 0.35, cx: 344, cy: 858, z: 2.15, fy: 960},
-              {t: 1.3, cx: 600, cy: 1010, z: 1.0, fy: 1235},
-              {t: 4.5, cx: 610, cy: 1020, z: 1.06, fy: 1235},
-            ]}
-          />
-          <SideLight />
-          <TextBlock top={270}>
-            <Reveal at={0.95}>
-              <div style={kicker}>tvorog · для бизнеса</div>
-            </Reveal>
-            <Reveal at={1.05} delay={3}>
-              <div style={{...headline, fontSize: 104}}>
-                Десерты для кофеен
-                <br />и ресторанов
-              </div>
-            </Reveal>
-          </TextBlock>
-        </AbsoluteFill>
-      </Fading>
+  <AbsoluteFill style={{background: C.milk}}>
+    <SplitIntro />
+    <Sequence from={sec(H_DESSERT - EXIT)} layout="none">
+      <AbsoluteFill style={{background: C.milk}}>
+        <Plate
+          photo={P.flowerLatte}
+          keys={[
+            {t: 0, cx: 338, cy: 852, z: 2.25, fy: 960},
+            {t: 0.35 + EXIT, cx: 344, cy: 858, z: 2.15, fy: 960},
+            {t: 1.3 + EXIT, cx: 600, cy: 1010, z: 1.0, fy: 1235},
+            {t: 4.5 + EXIT, cx: 610, cy: 1020, z: 1.06, fy: 1235},
+          ]}
+        />
+        <SideLight />
+        <TextBlock top={270}>
+          <Reveal at={0.95 + EXIT}>
+            <div style={kicker}>tvorog · для бизнеса</div>
+          </Reveal>
+          <Reveal at={1.05 + EXIT} delay={3}>
+            <div style={{...headline, fontSize: 104}}>
+              Десерты для кофеен
+              <br />и ресторанов
+            </div>
+          </Reveal>
+        </TextBlock>
+      </AbsoluteFill>
     </Sequence>
+    <HalfSlide src="tvorog/web/cafe_hall.jpg" top={0} from="left" at={H_CAFE - 0.3} until={H_DESSERT - EXIT} label="кофейня" />
+    <HalfSlide src="tvorog/web/restaurant_hall.jpg" top={HALF_H + GAP} from="right" at={H_REST - 0.3} until={H_DESSERT - EXIT} label="ресторан" />
   </AbsoluteFill>
 );
 

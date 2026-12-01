@@ -1,8 +1,8 @@
-# Фото кофейни и ресторана (начало ролика)
+# Фото залов кофейни и ресторана (начало ролика, экран пополам)
 
-Все три фото — Wikimedia Commons, лицензия **CC0** (общественное достояние, зеркала Unsplash): можно использовать в рекламе без указания автора.
-Обработка: вертикальная обрезка 9:16; у бариста дополнительно размыта нечитаемая вывеска на заднем плане, эмблема кофемашины вне кадра.
+Оба фото — Wikimedia Commons, лицензия **CC0** (общественное достояние): можно использовать в рекламе без указания автора.
 
-- barista.jpg — https://commons.wikimedia.org/wiki/File:Barista_pouring_coffee_(Unsplash).jpg
-- cafe.jpg — https://commons.wikimedia.org/wiki/File:Upscale_coffee_shop_(Unsplash).jpg
-- restaurant.jpg — https://commons.wikimedia.org/wiki/File:Dinner_at_a_bistro_(Unsplash).jpg
+- cafe_hall.jpg — https://commons.wikimedia.org/wiki/File:Arched_café_windows_(Unsplash).jpg
+  Обработка: заретушированы наклейки-якоря на окнах, зеркальная надпись на стекле и знаки на бутылках; кадр 9:8.
+- restaurant_hall.jpg — https://commons.wikimedia.org/wiki/File:Restaurant_in_Place_D'Youville,_Quebec_City.jpg
+  Обработка: заретуширована мелкая надпись на технике у бара; кадр 9:8.
